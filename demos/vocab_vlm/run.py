@@ -4,10 +4,11 @@
     python3 demos/vocab_vlm/run.py            # offline deterministic mock VLM
 
 A classical detector proposes boxes on every frame (fast, no network). Instead
-of trusting every box, we ESCALATE only the low-confidence ones to an
+of trusting every box, we FLAG only the low-confidence ones for an
 open-vocabulary VLM (mock backend here; Qwen3-VL / Gemini 3 behind the same
 interface) to name what they actually are - separating real wells from bubbles
 and reading fill state open-vocab. We score labeling accuracy against the plant.
+The mock still labels every box: the escalation gate is counted, not enforced.
 
 Every number below is printed from this run. The point is the layering, not the
 mock: run the $0 detector at frame rate, spend VLM calls only where it matters.
@@ -95,7 +96,8 @@ def run(cfg: Config) -> bool:
     print(f"\n  {'PASS' if ok else 'FAIL'}: labeling accuracy {acc:.3f} "
           f"{'>=' if ok else '<'} 0.95")
     print("  layering: classical detector runs on every frame; a VLM (Qwen3-VL for")
-    print("  vocabulary, Gemini 3 for reasoning) is spent only on low-confidence boxes.\n")
+    print("  vocabulary, Gemini 3 for reasoning) is meant only for low-confidence boxes;")
+    print("  the mock here still labels every box, so the gate is counted, not enforced.\n")
     return ok
 
 

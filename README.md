@@ -11,11 +11,11 @@ close the loop back to the robot - the CV side of turning tacit lab know-how int
 reproducible, checkable automation.
 
 ```
-frames ─▶ detect()       where are the instances?         demos/well_detection
-       ─▶ classify()     what state is each in?            demos/well_state
-       ─▶ track()        same identity across frames?      demos/roi_tracking
-       ─▶ label()        name / adjudicate the unsure      demos/vocab_vlm
-       ─▶ verify()+act() dry enough to elute? re-aspirate  demos/pipette_cam
+frames -> detect()       where are the instances?         demos/well_detection
+       -> classify()     what state is each in?            demos/well_state
+       -> track()        same identity across frames?      demos/roi_tracking
+       -> label()        name / adjudicate the unsure      demos/vocab_vlm
+       -> verify()+act() dry enough to elute? re-aspirate  demos/pipette_cam
                          every step scored vs the plant    eval/metrics.py
 ```
 
@@ -31,7 +31,7 @@ Each demo also runs on its own (`python demos/well_state/run.py`) and prints a o
 pass/fail against ground truth. Six of the seven also write a QC plot to `output/`;
 `morphokinetics` prints only. It is the one demo that does not compose the shared parts --
 it reimplements blurring and connected components inline and calls neither `labcv.synth`
-nor `eval.metrics` -- so it is the odd one out in the plot too. Worth folding back in.
+nor `eval.metrics` -- so it is the odd one out in the plot too.
 
 ## Demos - with the numbers they actually print
 
@@ -47,15 +47,15 @@ the classical baseline (no models installed). Re-run `make all` to reproduce.
 | **[pipette_cam](demos/pipette_cam)** | "was the ethanol removed?" -> closed loop back to PLR | tip-cam catches **5/5** wet wells (recall 1.00), 0 false alarms, residual-volume **MAE 0.03 uL**; the verdict re-aspirates until dry -> **24/24 cleared** in <=3 tries; `--glare` -> **19/19 false alarms**, loop never converges | SAM2 film mask / VLM "is it dry?" behind `verify_well()`; async PyLabRobot call sites in [`plr_bridge.py`](demos/pipette_cam/plr_bridge.py); camera [hardware / BOM](demos/pipette_cam/HARDWARE.md) |
 | **[pipette_cam &middot; qc](demos/pipette_cam/run_qc.py)** | liquid-height CV **+** sampled plate-reader dye QC, composed | tip-cam reads meniscus height -> volume on **100%** of wells (**MAE 0.06 uL**), catches **6/6** mis-pipetted wells and the robot re-dispenses to spec; a 2 uL aliquot from **1/4** wells hits a dye QC that catches the **4/4** off-spec (wrong-concentration) wells the camera is blind to - a sample hit **escalates** to a full read + batch **HOLD** | meniscus segmentation behind `recover_volume()`; modelled plate reader in [`dye_qc.py`](demos/pipette_cam/dye_qc.py) |
 | **[morphokinetics](demos/morphokinetics)** | timing recovery under crowding | separable -> **7/7 events, MAE 0 min**; `--crowding` packs blastomeres -> baseline **1/7, MAE 60 min** | RF-DETR + SAM2 (built out in the two demos above) |
-| **[vocab_vlm](demos/vocab_vlm)** | detector -> VLM layering | open-vocab labeling **accuracy 1.00**; VLM escalated on only the low-confidence boxes -> **~52% of calls saved** | Qwen3-VL (vocabulary) / Gemini 3 (reasoning), offline mock backend by default |
+| **[vocab_vlm](demos/vocab_vlm)** | detector -> VLM layering | open-vocab labeling **accuracy 1.00**; only the low-confidence boxes are flagged for the VLM -> **~52% of calls could be saved** (the mock still labels every box; the gate is counted, not enforced) | Qwen3-VL (vocabulary) / Gemini 3 (reasoning), offline mock backend by default |
 
 ## How it's built
 
 - **Plant-and-recover.** Nothing is asserted that isn't scored. Each demo draws
   the ground truth, hides it from the method, and reports error against it.
 - **One interface per stage.** `detect()`, `classify()`, `tracker`, and the VLM
-  `label_regions()` each expose a single call site, so the classical baseline and
-  the learned model are swappable by a flag - the eval harness never changes.
+  `label_regions()` each expose a single call site, so a learned model can replace the classical
+  baseline at that one call - the eval harness never changes.
 - **Honest failure is the demo.** The occluder, the crossing, and `--crowding`
   are there to *break* the baseline. That break is precisely where a learned
   detector / SAM2 / VLM earns its keep - shown, not hidden.
@@ -98,9 +98,10 @@ operational and quantitative.
 
 ## Real-model paths (optional)
 
-Every result above is the classical baseline. The learned paths are guarded and
-optional - install [`requirements-models.txt`](requirements-models.txt) only for
-the seam you want (RF-DETR, SAM2, a VLM). Nothing here ships weights, and the
+Every result above is the classical baseline. The learned paths are stubs, not
+working models: each raises an error naming what it needs or the model call to
+fill in. [`requirements-models.txt`](requirements-models.txt) lists what each
+seam would need (RF-DETR, SAM2, a VLM). Nothing here ships weights, and the
 baselines never need them.
 
 ## Legacy ROI-motion pipeline
