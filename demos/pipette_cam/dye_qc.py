@@ -12,10 +12,10 @@ escalate (read more, hold the batch) rather than being silently trusted.
     read_dye(conc, idx, target, ...)          -> {well_idx: concentration_est}
     flag_offspec(est, target, tol)            -> {well_idx off tolerance}
 
-This mirrors the shared Rhodamine-B / dye readiness QC used across the lab-
-automation stack: an independent, quantitative readout that turns 'the motions
-looked right' into a measured pass/fail. Fully synthetic here - the reader signal
-is modelled, not real - but the interface is what a real plate reader returns.
+It works like a Rhodamine-B dye readiness check: an independent, quantitative
+readout that turns 'the motions looked right' into a measured pass/fail. Fully
+synthetic here - the reader signal is modelled, not real - but the interface is
+what a real plate reader returns.
 """
 from __future__ import annotations
 

@@ -91,12 +91,11 @@ each well's **meniscus height -> volume** on 100% of wells, so it catches and
 re-dispenses every mis-pipetted well cheaply; but a well filled to the right level
 with the wrong-concentration reagent is invisible to it. So a small aliquot from a
 **sampled fraction** of wells goes to a **plate-reader dye QC** - the orthogonal,
-quantitative readout (the same Rhodamine-style readiness check used across the
-stack) that sees the chemistry a camera never can. Coverage is the cost, so a
-sampled hit **escalates**: read the whole plate and hold the batch, because a
-wrong concentration can't be pipetted away. 2 orthogonal failure modes, 2
-orthogonal checkpoints, composed into 1 GO/HOLD gate - `tacit_gap`'s thesis made
-operational and quantitative.
+quantitative readout (a Rhodamine-style dye check) that sees the chemistry a
+camera never can. Coverage is the cost, so a sampled hit **escalates**: read the
+whole plate and hold the batch, because a wrong concentration can't be pipetted
+away. 2 orthogonal failure modes, 2 orthogonal checkpoints, composed into 1
+GO/HOLD gate - `tacit_gap`'s thesis made operational and quantitative.
 
 ## Real-model paths (optional)
 
