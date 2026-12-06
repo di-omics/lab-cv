@@ -31,9 +31,9 @@ make all            # unit tests + every demo, each scored vs its plant
 
 Each demo also runs on its own (`python demos/well_state/run.py`) and prints a one-line
 pass/fail against ground truth. 6 of the 7 also write a QC plot to `output/`;
-`morphokinetics` prints only. It is the one demo that does not compose the shared parts --
+`morphokinetics` prints only. It is the one demo that does not compose the shared parts:
 it reimplements blurring and connected components inline and calls neither `labcv.synth`
-nor `eval.metrics` -- so it is the odd one out in the plot too.
+nor `eval.metrics`, so it is the odd one out in the plot too.
 
 ## Demos - with the numbers they actually print
 
